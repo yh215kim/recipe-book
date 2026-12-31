@@ -19,6 +19,17 @@ node --test --test-name-pattern="수량 해석"   # 이름으로 테스트 하�
 - 린터와 포매터는 없다.
 - `main`에 푸시하면 `.github/workflows/pages.yml`이 테스트와 빌드를 거쳐 `dist/`를 배포한다. `dist/`는 Git에서 제외되는 생성물이므로 직접 고치지 않는다.
 
+## 사용자가 준 자료로 레시피 추가하기
+
+사용자가 레시피 자료를 주면 다음 순서로 진행한다. 자료 폴더는 이 저장소와 나란히 있는 `../recipe-data/`이며 저장소 밖이라 Git에 올라가지 않는다.
+
+1. 사용자가 레시피 자료(파일)를 주거나 말로 알려 준다.
+2. `../recipe-data/` 아래에 그 레시피의 폴더를 만들고(예: `전통주레시피/`, 이미 있으면 그 폴더를 사용) 받은 자료를 그 안으로 옮긴다. 말로 알려 준 내용은 옮길 파일이 없으므로 참고만 한다.
+3. 자료를 참고해 레시피 북 형식에 맞는 산출물(`<slug>.md`, `images/<slug>/`)을 만들어 같은 폴더에 둔다. 형식은 `templates/recipe-template.md`와 `README.md`를 따른다.
+4. 산출물을 이 저장소의 `recipes/`와 `images/<slug>/`에 추가하고 `npm run check`로 확인한다.
+
+사용자가 알려 준 레시피에 생략된 부분(재료, 양, 불 세기, 시간, 순서 등)이 있다고 판단되면 그 요리의 일반적인 기본 레시피 내용으로 채운다. 사용자가 알려 준 내용이 항상 우선이며, 기본 레시피와 다르더라도 바꾸지 않는다. 무엇을 채웠는지는 작업을 마칠 때 사용자에게 알린다.
+
 ## 구조
 
 데이터 흐름: `recipes/<slug>.md` → `scripts/lib/parse.mjs`(파싱·검증) → `scripts/build.mjs` → `dist/data/manifest.json`(목록·검색·장보기용) + `dist/data/recipes/<slug>.json`(본문) → `src/app.js`가 fetch해 렌더링.
