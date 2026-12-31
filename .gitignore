@@ -3,7 +3,6 @@ dist/
 node_modules/
 
 # 로컬 에이전트 작업 문서
-CLAUDE.md
 aidlc-docs/
 
 # 비밀값과 OS 임시 파일
