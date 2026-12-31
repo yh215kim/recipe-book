@@ -51,7 +51,7 @@ test('잘못된 레시피는 빌드에서 차단한다', async () => {
     ['images/kimchi-jjigae/cover.svg', 'images/kimchi-jjigae/none.svg', /찾을 수 없습니다/],
     ['images/kimchi-jjigae/cover.svg', 'images/kimchi-jjigae/Cover.svg', /대소문자/],
     ['images/kimchi-jjigae/cover.svg', 'images/../src/favicon.svg', /안에 있어야/],
-    ['updated: 2026-12-20', 'updated: 2026-02-30', /실제 날짜/],
+    ['updated: 2026-12-31', 'updated: 2026-02-30', /실제 날짜/],
     ['draft: false', 'draft: 아니오', /draft는/],
     ['[타이머: 3분]', '[타이머: 삼분]', /타이머는/],
     ['**더 진해졌습니다**', '[링크](javascript:alert)', /http\(s\)/],
