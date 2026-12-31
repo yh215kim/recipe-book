@@ -1,0 +1,35 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "build",
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      },
+      "problemMatcher": [],
+      "detail": "레시피 검증 후 dist/ 정적 파일 생성"
+    },
+    {
+      "type": "npm",
+      "script": "check",
+      "problemMatcher": [],
+      "detail": "파일 생성 없이 레시피 스키마·이미지 경로 검증"
+    },
+    {
+      "type": "npm",
+      "script": "test",
+      "group": "test",
+      "problemMatcher": [],
+      "detail": "Node 내장 테스트 러너 실행"
+    },
+    {
+      "type": "npm",
+      "script": "dev",
+      "isBackground": true,
+      "problemMatcher": [],
+      "detail": "빌드 후 로컬 미리보기 서버(http://localhost:4173) 실행"
+    }
+  ]
+}

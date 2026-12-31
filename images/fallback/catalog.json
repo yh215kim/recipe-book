@@ -1,0 +1,27 @@
+[
+  {
+    "file": "baked-loaf.svg",
+    "alt": "도마 위에 놓인 식빵 모양 빵 일러스트",
+    "categories": ["간식", "디저트"],
+    "keywords": ["베이킹", "오븐", "빵", "브레드", "케이크"],
+    "credit": "레시피 북 자체 제작 일러스트",
+    "license": "저장소 내 자유 사용"
+  },
+  {
+    "file": "noodle-bowl.svg",
+    "alt": "젓가락이 놓인 국수 그릇 일러스트",
+    "categories": [],
+    "keywords": ["국수", "칼국수", "라면", "우동", "국물"],
+    "credit": "레시피 북 자체 제작 일러스트",
+    "license": "저장소 내 자유 사용"
+  },
+  {
+    "file": "table-setting.svg",
+    "alt": "빈 접시와 수저 일러스트",
+    "categories": [],
+    "keywords": [],
+    "default": true,
+    "credit": "레시피 북 자체 제작 일러스트",
+    "license": "저장소 내 자유 사용"
+  }
+]

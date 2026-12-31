@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow, noarchive">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <title>레시피 북</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <script src="theme.js"></script>
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <!-- 인증 전에는 레시피 내용이 이 문서에 존재하지 않습니다. app.js가 인증 후에 데이터를 불러옵니다. -->
+  <div id="app"></div>
+  <div id="toast" class="toast" popover="manual" role="status" aria-live="polite"></div>
+  <noscript>레시피 북을 사용하려면 브라우저의 JavaScript를 켜 주세요.</noscript>
+</body>
+</html>

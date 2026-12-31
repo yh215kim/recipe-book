@@ -1,0 +1,276 @@
+/* 레시피 북 스타일. 색은 대파 초록을 기본으로, 고추 빨강은 불·온도와 타이머에만 씁니다. */
+:root {
+  color-scheme: light;
+  --bg: #f1f5f2;
+  --surface: #ffffff;
+  --sunken: #e4ece7;
+  --ink: #15211b;
+  --muted: #4c5d54;
+  --line: #c5d2ca;
+  --control-line: #75877d;
+  --accent: #1f6b45;
+  --on-accent: #ffffff;
+  --heat: #a83219;
+  --heat-bg: #fbe9e4;
+  --warn-bg: #fbf1cc;
+  --tip-bg: #dff0e5;
+  --focus: #0b57c2;
+  --radius: 8px;
+  font-family: Pretendard, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
+  line-height: 1.6;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0f1612;
+  --surface: #18211c;
+  --sunken: #222e27;
+  --ink: #e8f0eb;
+  --muted: #a9b9b0;
+  --line: #35443b;
+  --control-line: #7f9287;
+  --accent: #82d3a3;
+  --on-accent: #0c2417;
+  --heat: #ff9d85;
+  --heat-bg: #3a1f18;
+  --warn-bg: #352e14;
+  --tip-bg: #1b3325;
+  --focus: #8fbcff;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); word-break: keep-all; overflow-wrap: anywhere; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+fieldset { border: 0; min-width: 0; }
+h1 { font-size: clamp(1.75rem, 1.3rem + 1.8vw, 2.5rem); line-height: 1.25; font-weight: 800; letter-spacing: -0.02em; text-wrap: balance; }
+h2 { font-size: 1.25rem; line-height: 1.35; }
+h3 { font-size: 1rem; }
+a { color: var(--accent); }
+img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; background: var(--sunken); }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+h1:focus, main:focus { outline: none; }
+
+.meta, .facts, .quantity, .servings, .timer-clock, .count, .scale, .result-count, .cook-progress,
+.shopping-recipes, .recipe-footer, .cook-number, .cook-ingredients { font-variant-numeric: tabular-nums; }
+
+.visually-hidden { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.print-only { display: none; }
+.hint { color: var(--muted); font-size: 0.875rem; }
+.field-error, .gate-error { color: var(--heat); font-size: 0.875rem; }
+summary { cursor: pointer; }
+
+/* 버튼과 입력 */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.35em;
+  min-height: 44px; padding: 0.4rem 1rem; border: 1px solid var(--control-line); border-radius: var(--radius);
+  background: var(--surface); color: var(--ink); font-weight: 600; text-decoration: none; cursor: pointer; white-space: nowrap;
+}
+.button:hover { background: var(--sunken); }
+.button.small { min-height: 36px; padding: 0.2rem 0.7rem; font-size: 0.875rem; }
+.button.primary, .button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button.primary:hover, .button[aria-pressed="true"]:hover { filter: brightness(1.1); }
+.button:disabled { opacity: 0.6; cursor: default; }
+.icon-button { width: 36px; height: 36px; border: 0; border-radius: var(--radius); background: none; font-size: 1.35rem; line-height: 1; cursor: pointer; color: var(--accent); }
+.icon-button:hover { background: var(--sunken); }
+input:not([type="checkbox"], [type="radio"]), select {
+  min-height: 44px; width: 100%; padding: 0.4rem 0.7rem; border: 1px solid var(--control-line);
+  border-radius: var(--radius); background: var(--surface);
+}
+input[aria-invalid="true"] { border-color: var(--heat); }
+input[type="checkbox"] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* 인증 화면 */
+.gate { min-height: 100dvh; display: grid; place-items: center; padding: 1.5rem; }
+.gate-box { width: min(100%, 24rem); display: grid; gap: 1rem; }
+.gate-form { display: grid; gap: 0.4rem; }
+.gate-form label { font-weight: 600; }
+.gate-row { display: flex; gap: 0.5rem; }
+.gate-error { min-height: 1.5em; }
+.gate-demo { padding: 0.7rem 0.9rem; border-radius: var(--radius); background: var(--tip-bg); }
+.gate-reason { color: var(--muted); font-size: 0.9rem; }
+
+/* 머리말 */
+.site-header {
+  position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+  min-height: 60px; padding: 0.5rem max(1rem, (100vw - 1200px) / 2); background: var(--surface); border-bottom: 1px solid var(--line);
+}
+.brand { color: var(--ink); font-size: 1.1rem; font-weight: 800; text-decoration: none; white-space: nowrap; }
+.header-actions { display: flex; gap: 0.4rem; }
+.skip { position: absolute; left: 1rem; top: -5rem; z-index: 3; padding: 0.6rem 1rem; background: var(--accent); color: var(--on-accent); border: 0; border-radius: var(--radius); }
+.skip:focus { top: 0.4rem; }
+main:not(.gate) { max-width: 1232px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+
+/* 목록 */
+.toolbar { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; margin: 1.25rem 0; }
+.field { display: grid; gap: 0.2rem; font-size: 0.875rem; font-weight: 600; }
+.field input, .field select { font-size: 1rem; font-weight: 400; }
+.search { grid-column: 1 / -1; }
+.quick { display: grid; gap: 0.4rem; }
+.quick-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1rem; }
+.quick-row h2 { font-size: 0.875rem; color: var(--muted); }
+.quick-row ul { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.quick-row a { display: inline-block; padding: 0.3rem 0; }
+.result-count { margin: 1.25rem 0 0.6rem; color: var(--muted); }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem; }
+.card { position: relative; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.card:hover { border-color: var(--accent); }
+.card-image { position: relative; }
+.card-image .badge { position: absolute; left: 0.5rem; bottom: 0.5rem; }
+.card-body { display: flex; flex: 1; flex-direction: column; gap: 0.4rem; padding: 0.75rem; }
+.card h2 { font-size: 1.05rem; }
+.card h2 a { color: inherit; text-decoration: none; }
+/* 카드 전체를 눌러도 열리도록 제목 링크의 영역을 넓힙니다. */
+.card h2 a::after { content: ""; position: absolute; inset: 0; }
+.card h2 a:focus-visible { outline: none; }
+.card:has(h2 a:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.card-actions { position: relative; z-index: 1; display: flex; align-items: center; justify-content: space-between; gap: 0.25rem; margin-top: auto; padding-top: 0.3rem; }
+.card-actions .button { padding-inline: 0.5rem; }
+.meta { color: var(--muted); font-size: 0.9rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.3rem; }
+.tags li { padding: 0.05rem 0.5rem; border-radius: 4px; background: var(--sunken); font-size: 0.8125rem; }
+.badge { display: inline-block; padding: 0.1rem 0.45rem; border-radius: 4px; background: #15211b; color: #fff; font-size: 0.75rem; font-weight: 600; }
+.badge.original { background: var(--tip-bg); color: var(--ink); }
+.empty { padding: 1.5rem 0; color: var(--muted); }
+.grid .empty { grid-column: 1 / -1; display: grid; gap: 0.75rem; justify-items: start; }
+
+/* 상세 */
+.back { display: inline-block; padding: 0.4rem 0; margin-bottom: 0.5rem; }
+.recipe-head { display: grid; gap: 1.5rem; margin-bottom: 2rem; }
+.recipe-intro { display: grid; gap: 1rem; align-content: start; }
+.summary { font-size: 1.1rem; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 0.5rem 1.75rem; }
+.facts dt { font-size: 0.8125rem; color: var(--muted); }
+.facts dd { font-weight: 700; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.cover img, .step-image { border-radius: var(--radius); }
+.cover figcaption { margin-top: 0.4rem; color: var(--muted); font-size: 0.8125rem; }
+.recipe-layout { display: grid; gap: 2rem; }
+.ingredient-panel { padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); align-self: start; }
+.ingredient-panel h3 { margin-top: 1rem; color: var(--accent); }
+.panel-head { display: flex; align-items: baseline; justify-content: space-between; }
+.servings { font-weight: 700; }
+.panel-controls { display: grid; gap: 0.6rem; margin: 0.75rem 0; }
+.scale { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; }
+.scale label { margin-left: 0.35rem; font-size: 0.875rem; }
+.scale input { width: 4.75rem; min-height: 36px; }
+.segmented { display: flex; flex-wrap: wrap; }
+.segmented legend { padding: 0; margin-bottom: 0.2rem; font-size: 0.875rem; font-weight: 600; }
+.segmented label { position: relative; flex: 1; }
+.segmented input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.segmented span { display: block; padding: 0.4rem 0.5rem; border: 1px solid var(--control-line); margin-left: -1px; text-align: center; font-size: 0.875rem; white-space: nowrap; }
+.segmented label:first-of-type span { border-radius: var(--radius) 0 0 var(--radius); margin-left: 0; }
+.segmented label:last-of-type span { border-radius: 0 var(--radius) var(--radius) 0; }
+.segmented input:checked + span { background: var(--accent); border-color: var(--accent); color: var(--on-accent); font-weight: 600; }
+.segmented input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; position: relative; z-index: 1; }
+.ingredients li + li, .shopping-list li + li { border-top: 1px solid var(--line); }
+.ingredients label, .shopping-list label { display: flex; align-items: center; gap: 0.6rem; min-height: 44px; padding: 0.35rem 0; cursor: pointer; }
+.ingredient-name { flex: 1; min-width: 0; line-height: 1.35; }
+.ingredient-name small { display: block; color: var(--muted); font-size: 0.8125rem; }
+.quantity { font-weight: 700; text-align: right; white-space: nowrap; }
+input:checked ~ .ingredient-name, input:checked ~ .quantity { text-decoration: line-through; color: var(--muted); }
+.copy-row { display: grid; grid-template-columns: 1fr 1fr; gap: 0.4rem; margin-top: 1rem; }
+.copy-row label { font-size: 0.875rem; font-weight: 600; }
+.copy-row label, .copy-row select { grid-column: 1 / -1; }
+.recipe-body { min-width: 0; }
+.tabs { display: flex; gap: 0.25rem; border-bottom: 1px solid var(--line); margin-bottom: 1.25rem; }
+.tabs button { min-height: 44px; padding: 0.4rem 0.9rem; border: 0; border-bottom: 3px solid transparent; background: none; font-weight: 600; color: var(--muted); cursor: pointer; }
+.tabs [aria-selected="true"] { color: var(--accent); border-color: var(--accent); }
+.steps { counter-reset: step; display: grid; gap: 1.75rem; margin-top: 1.5rem; }
+.steps > li { counter-increment: step; position: relative; display: grid; gap: 0.75rem; padding-left: 3rem; max-width: 46rem; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: -0.45rem; font-size: 1.9rem; line-height: 1.5; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
+.step-image { max-width: 24rem; aspect-ratio: 16 / 10; }
+.callout { padding: 0.7rem 0.9rem; border-radius: var(--radius); background: var(--sunken); max-width: 46rem; }
+.callout + .callout { margin-top: 0.6rem; }
+.callout strong { font-size: 0.875rem; }
+.callout.tip { background: var(--tip-bg); }
+.callout.warning { background: var(--warn-bg); }
+.callout.caution { background: var(--heat-bg); }
+.callout.caution > strong { color: var(--heat); }
+.timers { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.timer { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 0.4rem; }
+.timer-clock { min-width: 4.2rem; font-size: 1.25rem; font-weight: 700; }
+.timer[data-state="running"] .timer-clock, .timer[data-state="done"] .timer-clock { color: var(--heat); }
+.note { max-width: 46rem; }
+.note + .note { margin-top: 1.5rem; }
+.note ul { list-style: disc; padding-left: 1.25rem; }
+.recipe-footer { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 1.5rem; margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--muted); font-size: 0.875rem; }
+.check { display: flex; align-items: center; gap: 0.5rem; min-height: 36px; }
+
+/* 조리 모드 */
+.cook { max-width: 56rem; margin: 0 auto; }
+.cook-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.cook-progress { margin-top: 0.75rem; font-size: 1.25rem; font-weight: 700; }
+.cook-ingredients { margin: 1rem 0; padding: 0.75rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); font-size: 1.15rem; }
+.cook-steps { display: grid; gap: 1rem; margin: 1.5rem 0; }
+.cook-steps > li { padding: 1.25rem; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); }
+.cook-steps > li[aria-current] { border-color: var(--accent); }
+.cook-step { display: grid; grid-template-columns: auto auto 1fr; gap: 0.9rem; align-items: start; font-size: clamp(1.35rem, 1.1rem + 1.1vw, 1.9rem); line-height: 1.5; cursor: pointer; }
+.cook-step input[type="checkbox"] { width: 32px; height: 32px; margin-top: 0.2em; }
+.cook-number { font-weight: 800; color: var(--accent); }
+.done .cook-text { text-decoration: line-through; color: var(--muted); }
+.cook .callout { max-width: none; }
+.cook-extras { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; font-size: 1.15rem; }
+.cook-extras > * { margin-top: 0.9rem; }
+.cook-extras .timer-clock { min-width: 7rem; font-size: 2.25rem; line-height: 1.2; }
+.cook-extras .button { min-height: 48px; font-size: 1.05rem; }
+
+/* 장보기 */
+dialog { color: inherit; }
+.shopping { width: min(100% - 2rem, 36rem); max-height: calc(100dvh - 2rem); padding: 1.25rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+.shopping::backdrop { background: rgb(0 0 0 / 0.55); }
+.shopping section { margin-top: 1.25rem; }
+.shopping h3 { margin-bottom: 0.4rem; }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; }
+.shopping-recipes li { display: flex; align-items: center; gap: 0.5rem; }
+.shopping-recipes label { display: flex; flex: 1; align-items: center; gap: 0.6rem; min-height: 44px; }
+.shopping-recipes input[type="number"] { width: 4.75rem; min-height: 36px; }
+.shopping-recipes input:disabled { opacity: 0.5; }
+.shopping-list { margin: 0.75rem 0; }
+.dialog-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+
+.toast { position: fixed; inset: auto auto 1.25rem 50%; margin: 0; border: 0; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); padding: 0.7rem 1.1rem; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-weight: 600; }
+
+@media (max-width: 420px) {
+  .site-header { padding-inline: 0.75rem; }
+  .header-actions .button { padding-inline: 0.5rem; }
+}
+@media (min-width: 720px) {
+  .toolbar { grid-template-columns: 2fr repeat(4, 1fr); }
+  .search { grid-column: auto; }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+  .recipe-head { grid-template-columns: 1.3fr 1fr; gap: 2.5rem; }
+}
+@media (min-width: 960px) {
+  .recipe-layout { grid-template-columns: 21rem minmax(0, 1fr); gap: 3rem; }
+  .ingredient-panel { position: sticky; top: 76px; max-height: calc(100dvh - 92px); overflow-y: auto; }
+}
+@media (min-width: 1100px) {
+  .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* 인쇄용 조리 카드 */
+@media print {
+  :root, :root[data-theme="dark"] {
+    color-scheme: light;
+    --bg: #fff; --surface: #fff; --sunken: #fff; --ink: #000; --muted: #333; --line: #999;
+    --accent: #000; --heat: #000; --heat-bg: #fff; --warn-bg: #fff; --tip-bg: #fff;
+  }
+  @page { margin: 14mm; }
+  body { font-size: 10.5pt; }
+  .site-header, .back, .actions, .tabs, .panel-controls, .copy-row, .timers, .cover, .check, .toast, .step-image,
+  .ingredients input, dialog, #panel-trials, #panel-variations { display: none !important; }
+  #panel-steps { display: block !important; }
+  .print-only { display: block; }
+  main:not(.gate) { max-width: none; padding: 0; }
+  .recipe-head { display: block; margin-bottom: 1rem; }
+  .recipe-layout { grid-template-columns: 15rem minmax(0, 1fr); gap: 1.5rem; }
+  .ingredient-panel { position: static; max-height: none; overflow: visible; }
+  .ingredients label { min-height: 0; padding: 0.15rem 0; }
+  input:checked ~ .ingredient-name, input:checked ~ .quantity { text-decoration: none; }
+  .callout { border: 1px solid var(--line); }
+  .steps { gap: 0.9rem; }
+  .steps > li, .callout { break-inside: avoid; }
+  .recipe-footer { margin-top: 1rem; }
+}
