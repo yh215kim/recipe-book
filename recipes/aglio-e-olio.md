@@ -13,7 +13,7 @@ image: images/aglio-e-olio/cover.svg
 image_alt: 마늘과 고추를 올린 오일 파스타 일러스트
 image_source:
   type: fallback
-  credit: 레시피 북 자체 제작 일러스트
+  credit: 유환의 식탁 자체 제작 일러스트
   license: 저장소 내 자유 사용
 author: 35965688+yh215kim@users.noreply.github.com
 ---

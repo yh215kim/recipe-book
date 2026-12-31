@@ -13,7 +13,7 @@ image: images/kimchi-jjigae/cover.svg
 image_alt: 두부와 대파를 올린 김치찌개 뚝배기 일러스트
 image_source:
   type: original
-  credit: 레시피 북 자체 제작 일러스트(실물 사진 아님)
+  credit: 유환의 식탁 자체 제작 일러스트(실물 사진 아님)
   license: 저장소 내 자유 사용
 author: 35965688+yh215kim@users.noreply.github.com
 ---
