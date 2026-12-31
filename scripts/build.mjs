@@ -3,7 +3,7 @@
 //   node scripts/build.mjs --check    검증만 수행(파일을 쓰지 않음)
 //   node scripts/build.mjs --release  배포 기준 검증(demoCode·기본 예시 해시·예시 author 차단)
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { chooseFallback, validateImage } from './lib/images.mjs';
@@ -75,6 +75,51 @@ function toManifestEntry(recipe) {
   };
 }
 
+/** 배포물 전체를 target에 씁니다. */
+async function writeOutput(root, target, published) {
+  await cp(path.join(root, 'src'), target, { recursive: true });
+  await mkdir(path.join(target, 'data/recipes'), { recursive: true });
+  await writeFile(path.join(target, '.nojekyll'), '');
+  await writeFile(
+    path.join(target, 'data/manifest.json'),
+    `${JSON.stringify({ version: 1, recipes: published.map(toManifestEntry) }, null, 2)}\n`,
+  );
+  const images = new Set();
+  for (const { draft, ...recipe } of published) {
+    await writeFile(path.join(target, `data/recipes/${recipe.slug}.json`), `${JSON.stringify(recipe)}\n`);
+    images.add(recipe.image);
+    for (const step of recipe.steps) for (const { src } of step.images) images.add(src);
+  }
+  // 공개 레시피가 실제로 쓰는 이미지만 복사해 초안 이미지가 배포되지 않게 합니다.
+  for (const image of images) await cp(path.join(root, image), path.join(target, image));
+}
+
+/** 임시 폴더에 완성한 뒤 바꿔 넣습니다. 도중에 실패하면 기존 outDir을 그대로 둡니다. */
+async function replaceOutput(root, outDir, published) {
+  const next = `${outDir}.next`;
+  const previous = `${outDir}.previous`;
+  const remove = (folder) => rm(folder, { recursive: true, force: true });
+  await remove(next);
+  try {
+    await writeOutput(root, next, published);
+    await remove(previous);
+    const existed = await rename(outDir, previous).then(() => true, (error) => {
+      if (error.code === 'ENOENT') return false;
+      throw error;
+    });
+    try {
+      await rename(next, outDir);
+    } catch (error) {
+      if (existed) await rename(previous, outDir);
+      throw error;
+    }
+  } catch (error) {
+    await remove(next);
+    throw error;
+  }
+  await remove(previous);
+}
+
 export async function build({ root = ROOT, outDir = path.join(root, 'dist'), check = false, release = false } = {}) {
   const problems = [];
   const catalog = JSON.parse(await readFile(path.join(root, 'images/fallback/catalog.json'), 'utf8'));
@@ -127,22 +172,7 @@ export async function build({ root = ROOT, outDir = path.join(root, 'dist'), che
   const result = { problems, published, drafts, ok: !problems.some(({ level }) => level === 'error') };
   if (check || !result.ok) return result;
 
-  await rm(outDir, { recursive: true, force: true });
-  await cp(path.join(root, 'src'), outDir, { recursive: true });
-  await mkdir(path.join(outDir, 'data/recipes'), { recursive: true });
-  await writeFile(path.join(outDir, '.nojekyll'), '');
-  await writeFile(
-    path.join(outDir, 'data/manifest.json'),
-    `${JSON.stringify({ version: 1, recipes: published.map(toManifestEntry) }, null, 2)}\n`,
-  );
-  const images = new Set();
-  for (const { draft, ...recipe } of published) {
-    await writeFile(path.join(outDir, `data/recipes/${recipe.slug}.json`), `${JSON.stringify(recipe)}\n`);
-    images.add(recipe.image);
-    for (const step of recipe.steps) for (const { src } of step.images) images.add(src);
-  }
-  // 공개 레시피가 실제로 쓰는 이미지만 복사해 초안 이미지가 배포되지 않게 합니다.
-  for (const image of images) await cp(path.join(root, image), path.join(outDir, image));
+  await replaceOutput(root, outDir, published);
   return result;
 }
 

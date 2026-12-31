@@ -20,8 +20,14 @@ export function formatClock(seconds) {
   return hours ? `${hours}:${rest}` : rest;
 }
 
-function beep() {
+async function beep() {
   if (!audio) return;
+  if (audio.state !== 'running') {
+    // 멈춘 상태에서 예약하면 한참 뒤 재개될 때 울리므로, 바로 재개된 경우에만 소리를 냅니다.
+    const doneAt = Date.now();
+    await audio.resume().catch(() => {});
+    if (audio.state !== 'running' || Date.now() - doneAt > 3000) return;
+  }
   for (let i = 0; i < 4; i += 1) {
     const oscillator = audio.createOscillator();
     const gain = audio.createGain();
@@ -49,11 +55,11 @@ export function tickTimers() {
   }
 }
 
-/** 시작/일시정지/초기화가 있는 인라인 타이머 */
-export function timerView(key, seconds, title, step) {
-  if (!timers.has(key)) timers.set(key, { total: seconds, remaining: seconds, endAt: null, title, step });
+/** 시작/일시정지/초기화가 있는 인라인 타이머. name은 "3단계"처럼 타이머를 구분하는 이름입니다. */
+export function timerView(key, seconds, title, name) {
+  if (!timers.has(key)) timers.set(key, { total: seconds, remaining: seconds, endAt: null, title, name });
   const timer = timers.get(key);
-  const clock = h('span', { class: 'timer-clock', role: 'timer', 'aria-label': `${step}단계 남은 시간` });
+  const clock = h('span', { class: 'timer-clock', role: 'timer', 'aria-label': `${name} 남은 시간` });
   const toggle = h('button', {
     type: 'button',
     class: 'button small primary',
@@ -77,7 +83,7 @@ export function timerView(key, seconds, title, step) {
   const reset = h('button', {
     type: 'button',
     class: 'button small',
-    'aria-label': `${step}단계 타이머 초기화`,
+    'aria-label': `${name} 타이머 초기화`,
     onclick: () => {
       timer.remaining = timer.total;
       timer.endAt = null;
@@ -93,7 +99,7 @@ export function timerView(key, seconds, title, step) {
     clock.textContent = formatClock(timer.remaining);
     if (toggle.textContent !== label) {
       toggle.textContent = label;
-      toggle.setAttribute('aria-label', `${step}단계 타이머 ${label}`);
+      toggle.setAttribute('aria-label', `${name} 타이머 ${label}`);
     }
     root.dataset.state = running ? 'running' : done ? 'done' : 'idle';
   }

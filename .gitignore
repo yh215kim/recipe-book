@@ -1,5 +1,7 @@
 # 빌드 결과물(GitHub Actions에서 다시 생성)
 dist/
+dist.next/
+dist.previous/
 node_modules/
 
 # 로컬 에이전트 작업 문서

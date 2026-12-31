@@ -67,7 +67,7 @@ YAML은 단순 값, 목록, 한 단계 중첩만 지원합니다.
 빌드는 이미지를 변환하지 않습니다. EXIF·XMP 메타데이터가 있으면 차단하고, PNG·JPEG이거나 500KB를 넘으면 경고합니다. 사진은 다음 기준으로 준비하세요.
 
 - 긴 변 1600px 이하의 WebP
-- 위치, 기기, 촬영 시각 등 EXIF·XMP 메타데이터 제거(JPEG·PNG·WebP·AVIF의 EXIF·XMP 블록을 자동 검사합니다)
+- 위치, 기기, 촬영 시각 등 EXIF·XMP 메타데이터 제거(JPEG·PNG·WebP·AVIF의 EXIF·XMP 블록과 SVG의 `<metadata>`를 자동 검사합니다)
 - 회전 정보도 EXIF에 있으므로 방향을 먼저 바로잡은 뒤 제거
 
 [cwebp](https://developers.google.com/speed/webp/docs/cwebp)를 쓴다면 다음과 같습니다. `cwebp`는 기본적으로 메타데이터를 복사하지 않습니다.

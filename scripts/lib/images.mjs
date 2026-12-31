@@ -165,8 +165,12 @@ export async function validateImage(root, slug, src, report, line) {
   }
   const buffer = await readFile(path.join(root, image));
   if (extension === '.svg') {
-    if (/<script|<foreignObject|\son\w+\s*=|(?:href|src)\s*=\s*["'](?!#)/i.test(buffer.toString('utf8'))) {
+    const svg = buffer.toString('utf8');
+    if (/<script|<foreignObject|\son\w+\s*=|(?:href|src)\s*=\s*["'](?!#)/i.test(svg)) {
       report.error(`SVG에 스크립트나 외부 참조가 있습니다: ${image}`, line);
+    }
+    if (/<(?:[\w-]+:)?(?:metadata|xmpmeta|RDF)[\s>]|<\?xpacket/i.test(svg)) {
+      report.error(`SVG에 메타데이터(<metadata>·XMP)가 있습니다. 제거한 뒤 다시 넣으세요: ${image}`, line);
     }
     return image;
   }

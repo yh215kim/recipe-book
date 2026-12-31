@@ -60,7 +60,7 @@ async function unlock(code) {
   } catch {
     return '레시피를 불러오지 못했습니다. 연결을 확인하고 다시 시도하세요.';
   }
-  if (current !== session) return '';
+  if (current !== session) return '여는 중에 다른 화면으로 이동해 잠금을 유지했습니다. 다시 입력하세요.';
   data = { recipes: manifest.recipes, details: new Map() };
   lastActivity = Date.now();
   toast('');
@@ -69,8 +69,9 @@ async function unlock(code) {
 }
 
 function lock(reason = '') {
-  if (!data) return;
+  // 인증을 처리하는 중이면 data가 아직 없으므로, 번호부터 올려 늦은 응답을 무효로 만듭니다.
   session += 1;
+  if (!data) return;
   data = null;
   toast('');
   renderGate(reason);
@@ -123,6 +124,7 @@ function route() {
 function show(title, ...content) {
   document.title = title === APP_TITLE ? title : `${title} - ${APP_TITLE}`;
   app.replaceChildren(renderHeader(), h('main', { id: 'main', tabindex: '-1' }, content));
+  syncWakeLock();
 }
 
 async function render({ focus = true } = {}) {
@@ -130,7 +132,6 @@ async function render({ focus = true } = {}) {
   renderId += 1;
   const id = renderId;
   clearTimerViews();
-  syncWakeLock();
   const { slug, cook } = route();
 
   if (!slug) {
@@ -203,12 +204,16 @@ function renderHeader() {
       h('button', { type: 'button', class: 'button small', onclick: () => lock('화면을 잠갔습니다.') }, '잠금')));
 }
 
+/** label이 있으면 이름을 고정하고 눌림 상태를 알립니다. 없으면 글자가 다음 동작을 알리므로 눌림 상태를 붙이지 않습니다. */
 function toggleButton({ on, off, label, isOn, toggle, className = 'button' }) {
   const button = h('button', { type: 'button', class: className, onclick: () => { toggle(); update(); } });
   function update() {
     button.textContent = isOn() ? on : off;
-    button.setAttribute('aria-pressed', String(isOn()));
-    if (label) button.setAttribute('aria-label', label);
+    button.classList.toggle('on', isOn());
+    if (label) {
+      button.setAttribute('aria-pressed', String(isOn()));
+      button.setAttribute('aria-label', label);
+    }
   }
   update();
   return button;
@@ -371,14 +376,15 @@ function summaryText(recipe, scale) {
   // 작성자, 출처, 회차 메모는 공유 요약에 넣지 않습니다.
   return [
     recipe.title,
-    recipe.summary,
+    ...(recipe.summary ? [recipe.summary] : []),
     `${recipe.category}, ${recipe.time}분, ${formatNumber(recipe.servings * scale)}인분, 난이도 ${recipe.difficulty}`,
     '',
     '재료',
     ...recipe.ingredients.map((ingredient) => `- ${lineOf(ingredient, scale)}`),
     '',
     '조리 순서',
-    ...recipe.steps.map((step, i) => `${i + 1}. ${step.content.map(({ text }) => text).join('')}`),
+    ...recipe.steps.map((step, i) => `${i + 1}. ${step.content.map(({ text }) => text).join('')}${
+      step.timers.length ? ` (시간 ${step.timers.map(formatClock).join(', ')})` : ''}`),
   ].join('\n');
 }
 
@@ -484,7 +490,8 @@ function stepExtras(recipe, step, index) {
   return [
     step.images.map(({ src, alt }) => imageView(src, alt, 'step-image')),
     step.timers.length > 0 && h('div', { class: 'timers' },
-      step.timers.map((seconds, i) => timerView(`${recipe.slug}:${index}:${i}`, seconds, recipe.title, index + 1))),
+      step.timers.map((seconds, i) => timerView(`${recipe.slug}:${index}:${i}`, seconds, recipe.title,
+        `${index + 1}단계${step.timers.length > 1 ? ` ${i + 1}번` : ''}`))),
     // 인쇄본에는 조작 버튼 대신 시간만 남깁니다.
     step.timers.length > 0 && h('p', { class: 'print-only' }, `시간 ${step.timers.map(formatClock).join(', ')}`),
     step.callouts.map(calloutView),
@@ -593,7 +600,7 @@ function setWakeStatus(text) {
   if (element) element.textContent = text;
 }
 
-const wantsWakeLock = () => Boolean(data) && route().cook && document.visibilityState === 'visible';
+const wantsWakeLock = () => Boolean(data && document.querySelector('.cook')) && document.visibilityState === 'visible';
 
 /** 조리 모드일 때만 화면 꺼짐 방지를 유지합니다. */
 async function syncWakeLock() {
@@ -670,8 +677,6 @@ function renderCook(recipe) {
       type: 'button', class: 'button',
       onclick: () => { state.steps.clear(); render(); },
     }, '단계 체크 모두 지우기')));
-  // 상태 문구가 화면에 생긴 뒤 한 번 더 확인해 실패 안내가 빠지지 않게 합니다.
-  syncWakeLock();
 }
 
 /* ---------- 장보기 합산 ---------- */
@@ -706,27 +711,35 @@ function openShopping() {
     copyText([markdown ? '## 장보기 목록\n' : '장보기 목록', ...lines].join('\n'), `재료 ${items.length}개를 복사했습니다.`);
   };
 
+  const scaleError = h('p', { class: 'field-error', id: 'shopping-scale-error', role: 'alert' });
+  const scales = [];
+  const setValid = (input, valid) => {
+    input.setAttribute('aria-invalid', String(!valid));
+    const failed = scales.some((item) => item.getAttribute('aria-invalid') === 'true');
+    scaleError.textContent = failed ? '0.1~20 사이의 배율을 입력하세요. 고칠 때까지 이전 배율로 계산합니다.' : '';
+  };
+
   const choices = data.recipes.map((recipe) => {
     const selected = Object.hasOwn(store.cart, recipe.slug);
     const scale = h('input', {
       type: 'number', min: '0.1', max: '20', step: 'any', inputmode: 'decimal',
       value: String(store.cart[recipe.slug] ?? 1), 'aria-label': `${recipe.title} 배율`, disabled: !selected,
+      'aria-describedby': 'shopping-scale-error',
       oninput: () => {
         const value = Number(scale.value);
         const valid = value >= 0.1 && value <= 20;
-        scale.setAttribute('aria-invalid', String(!valid));
+        setValid(scale, valid);
         if (valid) { setCart(recipe.slug, value); updateList(); }
       },
     });
+    scales.push(scale);
     return h('li', {},
       h('label', {}, h('input', {
         type: 'checkbox', checked: selected,
         onchange: (event) => {
           scale.disabled = !event.target.checked;
-          if (event.target.checked) {
-            scale.value = '1';
-            scale.setAttribute('aria-invalid', 'false');
-          }
+          if (event.target.checked) scale.value = '1';
+          setValid(scale, true);
           setCart(recipe.slug, event.target.checked ? 1 : 0);
           updateList();
         },
@@ -747,7 +760,7 @@ function openShopping() {
   },
   h('div', { class: 'dialog-head' }, h('h2', { id: 'shopping-title' }, '장보기 합산'),
     h('button', { type: 'button', class: 'button small', onclick: () => dialog.close() }, '닫기')),
-  h('section', {}, h('h3', {}, '레시피와 배율'), h('ul', { class: 'shopping-recipes' }, choices)),
+  h('section', {}, h('h3', {}, '레시피와 배율'), h('ul', { class: 'shopping-recipes' }, choices), scaleError),
   h('section', {}, h('h3', {}, '살 재료'), unitSwitch('shopping-units', updateList), list),
   h('details', { class: 'hint' }, h('summary', {}, '합산 기준'),
     h('p', {}, `이름이 같은 재료를 무게는 무게끼리, 부피는 부피끼리 더합니다. ${UNIT_NOTE}`)),
@@ -761,9 +774,11 @@ function openShopping() {
 
 /* ---------- 전역 이벤트 ---------- */
 
-setTimerDoneHandler(({ title, step }) => {
+setTimerDoneHandler(({ title, name }) => {
+  // 긴 타이머가 끝나자마자 유휴 잠금이 걸려 알림이 사라지지 않게 합니다.
+  lastActivity = Date.now();
   // 잠긴 화면에는 레시피 이름을 드러내지 않습니다.
-  toast(data ? `${title} ${step}단계 타이머가 끝났습니다.` : '타이머가 끝났습니다.');
+  toast(data ? `${title} ${name} 타이머가 끝났습니다.` : '타이머가 끝났습니다.');
 });
 
 window.addEventListener('hashchange', () => render());
@@ -777,7 +792,14 @@ document.addEventListener('visibilitychange', () => {
   }
   syncWakeLock();
 });
-window.addEventListener('beforeprint', () => { printing = true; });
+window.addEventListener('beforeprint', () => {
+  printing = true;
+  // 조리 모드에서 접어 둔 재료도 인쇄본에는 펼쳐 넣습니다.
+  const ingredients = document.querySelector('.cook-ingredients:not([open])');
+  if (!ingredients) return;
+  ingredients.open = true;
+  window.addEventListener('afterprint', () => { ingredients.open = false; }, { once: true });
+});
 window.addEventListener('afterprint', () => { printing = false; });
 
 for (const type of ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchmove']) {

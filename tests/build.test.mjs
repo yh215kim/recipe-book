@@ -70,6 +70,28 @@ test('검증에 실패하면 기존 dist를 유지한다', async () => {
   assert.equal(await readFile(manifest, 'utf8'), previous);
 });
 
+test('쓰는 도중 실패해도 기존 dist를 유지하고 임시 폴더를 남기지 않는다', async () => {
+  await build({ root });
+  const manifest = path.join(root, 'dist/data/manifest.json');
+  const previous = await readFile(manifest, 'utf8');
+  const blocker = path.join(root, 'src/data');
+  await writeFile(blocker, '폴더가 필요한 자리를 막는 파일');
+  await assert.rejects(build({ root }));
+  await rm(blocker);
+  assert.equal(await readFile(manifest, 'utf8'), previous);
+  assert.deepEqual((await readdir(root)).filter((name) => name.startsWith('dist')), ['dist']);
+});
+
+test('SVG의 메타데이터를 차단한다', async () => {
+  const file = path.join(root, 'images/kimchi-jjigae/cover.svg');
+  const svg = await readFile(file, 'utf8');
+  const metadata = '<metadata><x:xmpmeta><exif:GPSLatitude>0</exif:GPSLatitude></x:xmpmeta></metadata>';
+  await writeFile(file, svg.replace('</svg>', `${metadata}</svg>`));
+  const { problems } = await build({ root, check: true });
+  await writeFile(file, svg);
+  assert.ok(problems.some(({ level, message }) => level === 'error' && message.includes('SVG에 메타데이터')));
+});
+
 test('BOM과 Windows 줄바꿈도 읽는다', async () => {
   await writeFile(path.join(root, FILE), `\uFEFF${original.replaceAll('\n', '\r\n')}`);
   const result = await build({ root, check: true });

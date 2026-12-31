@@ -69,8 +69,8 @@ summary { cursor: pointer; }
 }
 .button:hover { background: var(--sunken); }
 .button.small { min-height: 36px; padding: 0.2rem 0.7rem; font-size: 0.875rem; }
-.button.primary, .button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
-.button.primary:hover, .button[aria-pressed="true"]:hover { filter: brightness(1.1); }
+.button.primary, .button.on, .button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.button.primary:hover, .button.on:hover, .button[aria-pressed="true"]:hover { filter: brightness(1.1); }
 .button:disabled { opacity: 0.6; cursor: default; }
 .icon-button { width: 36px; height: 36px; border: 0; border-radius: var(--radius); background: none; font-size: 1.35rem; line-height: 1; cursor: pointer; color: var(--accent); }
 .icon-button:hover { background: var(--sunken); }
@@ -232,6 +232,12 @@ dialog { color: inherit; }
 
 .toast { position: fixed; inset: auto auto 1.25rem 50%; margin: 0; border: 0; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 2rem); padding: 0.7rem 1.1rem; border-radius: var(--radius); background: var(--ink); color: var(--bg); font-weight: 600; }
 
+/* 손가락으로 누르는 기기에서는 작은 버튼도 44px로 키웁니다. */
+@media (pointer: coarse) {
+  .button.small, .scale input, .shopping-recipes input[type="number"] { min-height: 44px; }
+  .icon-button { width: 44px; height: 44px; }
+  summary { padding-block: 0.7rem; }
+}
 @media (max-width: 420px) {
   .site-header { padding-inline: 0.75rem; }
   .header-actions .button { padding-inline: 0.5rem; }
@@ -260,7 +266,8 @@ dialog { color: inherit; }
   @page { margin: 14mm; }
   body { font-size: 10.5pt; }
   .site-header, .back, .actions, .tabs, .panel-controls, .copy-row, .timers, .cover, .check, .toast, .step-image,
-  .ingredients input, dialog, #panel-trials, #panel-variations { display: none !important; }
+  .ingredients input, dialog, #panel-trials, #panel-variations,
+  .cook .button, .cook-progress, #wake-status, .cook-step input { display: none !important; }
   #panel-steps { display: block !important; }
   .print-only { display: block; }
   main:not(.gate) { max-width: none; padding: 0; }
@@ -269,8 +276,13 @@ dialog { color: inherit; }
   .ingredient-panel { position: static; max-height: none; overflow: visible; }
   .ingredients label { min-height: 0; padding: 0.15rem 0; }
   input:checked ~ .ingredient-name, input:checked ~ .quantity { text-decoration: none; }
-  .callout { border: 1px solid var(--line); }
+  .callout, .tags li { border: 1px solid var(--line); }
   .steps { gap: 0.9rem; }
-  .steps > li, .callout { break-inside: avoid; }
+  .cook-ingredients, .cook-step, .cook-extras { font-size: inherit; }
+  .cook-step { grid-template-columns: auto 1fr; }
+  .cook-steps { gap: 0.6rem; }
+  .cook-steps > li, .cook-steps > li[aria-current] { padding: 0.6rem; border: 1px solid var(--line); }
+  .done .cook-text { text-decoration: none; color: inherit; }
+  .steps > li, .cook-steps > li, .callout { break-inside: avoid; }
   .recipe-footer { margin-top: 1rem; }
 }
