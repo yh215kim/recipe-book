@@ -48,6 +48,15 @@ export function formatNumber(value) {
   return String(round(value, value >= 100 ? 0 : 2));
 }
 
+/** 분을 표시 문구로 바꿉니다. 술처럼 하루 넘게 걸리는 레시피는 일 단위로 보여 줍니다. */
+export function formatMinutes(minutes) {
+  if (minutes < 1440) return `${minutes}분`;
+  const days = Math.floor(minutes / 1440);
+  const hours = Math.round((minutes % 1440) / 60);
+  if (hours === 24) return `${days + 1}일`;
+  return hours ? `${days}일 ${hours}시간` : `${days}일`;
+}
+
 /**
  * 표시 단위를 바꿉니다.
  * - original: 레시피에 적힌 단위 그대로

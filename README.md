@@ -41,7 +41,7 @@ npm run dev
 
 1. `templates/recipe-template.md`를 `recipes/<slug>.md`로 복사합니다. slug는 영문 소문자, 숫자, 하이픈만 씁니다.
 2. `author`를 본인의 GitHub 노리플라이 주소로 바꿉니다. GitHub의 Settings > Emails에서 확인할 수 있습니다.
-3. 내용을 쓰고 `npm run check`로 확인합니다.
+3. 내용을 쓰고 `npm run check`로 확인합니다. `time`은 분으로 적으며, 하루(1440분) 이상이면 화면에 일 단위로 표시됩니다.
 4. 공개할 때 `draft: false`로 바꿉니다. 목록은 빌드가 만들므로 따로 편집하지 않습니다.
 
 ### 본문 문법

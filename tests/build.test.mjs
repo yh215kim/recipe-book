@@ -5,7 +5,7 @@ import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { build } from '../scripts/build.mjs';
 import { findImageMetadata, hasExif } from '../scripts/lib/images.mjs';
-import { convertUnit, formatQuantity, mergeIngredients, parseAmount } from '../src/units.js';
+import { convertUnit, formatMinutes, formatQuantity, mergeIngredients, parseAmount } from '../src/units.js';
 
 let root;
 let original;
@@ -108,6 +108,11 @@ test('수량 해석과 배율·단위 변환', () => {
   assert.equal(formatQuantity({ amount: 45, unit: 'ml' }, 1, 'spoon'), '3큰술');
   assert.equal(formatQuantity({ amount: 110, unit: 'g', density: 0.55 }, 1, 'spoon'), '약 1컵');
   assert.deepEqual(convertUnit({ amount: 300, unit: 'g' }, 'spoon'), { amount: 300, unit: 'g', approx: false });
+});
+
+test('하루가 넘는 조리 시간은 일 단위로 표시한다', () => {
+  assert.deepEqual([75, 1439, 1440, 1560, 2879, 37440].map(formatMinutes),
+    ['75분', '1439분', '1일', '1일 2시간', '2일', '26일']);
 });
 
 test('장보기는 같은 종류의 단위끼리만 합친다', () => {

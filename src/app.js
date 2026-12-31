@@ -5,7 +5,7 @@ import { save, store } from './store.js';
 import {
   clearTimerViews, formatClock, hasRunningTimer, setTimerDoneHandler, tickTimers, timerView,
 } from './timers.js';
-import { formatNumber, formatQuantity, mergeIngredients } from './units.js';
+import { formatMinutes, formatNumber, formatQuantity, mergeIngredients } from './units.js';
 
 const app = document.getElementById('app');
 const APP_TITLE = '레시피 북';
@@ -331,7 +331,7 @@ function renderList() {
       h('div', { class: 'card-image' }, imageView(recipe.image, ''), recipe.imageType === 'fallback' && badge()),
       h('div', { class: 'card-body' },
         h('h2', {}, h('a', { href: `#/r/${recipe.slug}` }, recipe.title)),
-        h('p', { class: 'meta' }, `${recipe.time}분, ${formatNumber(recipe.servings)}인분`),
+        h('p', { class: 'meta' }, `${formatMinutes(recipe.time)}, ${formatNumber(recipe.servings)}인분`),
         h('ul', { class: 'tags', 'aria-label': '태그' }, recipe.tags.slice(0, 3).map((tag) => h('li', {}, tag))),
         h('div', { class: 'card-actions' },
           cartButton(recipe, { compact: true }),
@@ -377,7 +377,7 @@ function summaryText(recipe, scale) {
   return [
     recipe.title,
     ...(recipe.summary ? [recipe.summary] : []),
-    `${recipe.category}, ${recipe.time}분, ${formatNumber(recipe.servings * scale)}인분, 난이도 ${recipe.difficulty}`,
+    `${recipe.category}, ${formatMinutes(recipe.time)}, ${formatNumber(recipe.servings * scale)}인분, 난이도 ${recipe.difficulty}`,
     '',
     '재료',
     ...recipe.ingredients.map((ingredient) => `- ${lineOf(ingredient, scale)}`),
@@ -567,7 +567,7 @@ function renderDetail(recipe) {
         h('h1', { tabindex: '-1' }, recipe.title),
         recipe.summary && h('p', { class: 'summary' }, recipe.summary),
         h('dl', { class: 'facts' },
-          [['시간', `${recipe.time}분`], ['기준', `${formatNumber(recipe.servings)}인분`], ['난이도', recipe.difficulty], ['분류', recipe.category]]
+          [['시간', formatMinutes(recipe.time)], ['기준', `${formatNumber(recipe.servings)}인분`], ['난이도', recipe.difficulty], ['분류', recipe.category]]
             .map(([term, value]) => h('div', {}, h('dt', {}, term), h('dd', {}, value)))),
         h('ul', { class: 'tags', 'aria-label': '태그' }, recipe.tags.map((tag) => h('li', {}, tag))),
         h('div', { class: 'actions' },
