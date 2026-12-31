@@ -8,7 +8,7 @@ import {
 import { formatMinutes, formatNumber, formatQuantity, mergeIngredients } from './units.js';
 
 const app = document.getElementById('app');
-const APP_TITLE = '레시피 북';
+const APP_TITLE = '유환의 식탁';
 const UNIT_MODES = [['original', '원본'], ['metric', 'g·ml'], ['spoon', '컵·스푼']];
 const CALLOUT_LABELS = { TIP: '대체재', CAUTION: '불·온도', WARNING: '주의', NOTE: '참고' };
 const DEFAULT_FILTERS = { query: '', category: '', tag: '', time: '', sort: 'recent' };
