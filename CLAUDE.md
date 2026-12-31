@@ -1,6 +1,6 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository. 지침을 바꿀 때는 `AGENTS.md`와 함께 맞춘다.
 
 Markdown 레시피를 검증·빌드해 GitHub Pages로 배포하는 정적 레시피 북. 백엔드, 프레임워크, npm 의존성이 모두 없다(Node 20 이상, `npm install` 불필요). 레시피 문법과 이미지 준비 방법은 `README.md`, 요구사항(FR/NFR 번호)은 `요구사항정리.md`에 있다. UI 문구, 오류 메시지, 주석, 테스트 이름은 한국어로 쓴다.
 
