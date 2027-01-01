@@ -2,7 +2,7 @@
 export const CONFIG = {
   // 진입 코드의 SHA-256 해시. 새 값은 `npm run hash`로 만듭니다.
   // 해시도 공개되므로 다른 서비스에서 쓰는 비밀번호는 사용하지 마세요.
-  gateHash: 'ed946f65d2c785d90e827c5ffd879ce3b49c68d4c88013074176a7e73bc58bcf',
+  gateHash: '8f0715a2e101325dd56c8e70d04ce0726f99a970ca056f1d25cacfd921086439',
 
   // 인증 화면에 안내할 예시 코드. 배포 설정에서는 반드시 빈 문자열('')로 두세요.
   demoCode: '',

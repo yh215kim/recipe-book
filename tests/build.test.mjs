@@ -185,14 +185,18 @@ test('배포 검증(release)은 demoCode·예시 author를 차단하고 기본 �
   const configPath = path.join(root, 'src/config.js');
   const originalConfig = await readFile(configPath, 'utf8');
   const customHash = 'a'.repeat(64);
+  const demoHash = 'ed946f65d2c785d90e827c5ffd879ce3b49c68d4c88013074176a7e73bc58bcf';
 
   // 기본 해시(2580)는 첫 배포 테스트가 가능하도록 경고만 남기고 통과
+  await writeFile(configPath, originalConfig.replace(/gateHash:\s*'[^']+'/, `gateHash: '${demoHash}'`));
   const defaultRelease = await build({ root, check: true, release: true });
   assert.equal(defaultRelease.ok, true);
   assert.ok(defaultRelease.problems.some((p) => p.level === 'warn' && p.message.includes('기본 예시 코드')));
 
   // demoCode가 화면에 노출되도록 설정된 상태는 release 모드에서 차단
-  await writeFile(configPath, originalConfig.replace("demoCode: ''", "demoCode: '2580'"));
+  await writeFile(configPath, originalConfig
+    .replace(/gateHash:\s*'[^']+'/, `gateHash: '${demoHash}'`)
+    .replace("demoCode: ''", "demoCode: '2580'"));
   const demoCodeRelease = await build({ root, check: true, release: true });
   assert.equal(demoCodeRelease.ok, false);
   assert.ok(demoCodeRelease.problems.some((p) => p.level === 'error' && p.message.includes('demoCode')));
