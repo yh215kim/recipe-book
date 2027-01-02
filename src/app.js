@@ -545,12 +545,15 @@ function footnotesView(footnotes, scope) {
 function tabsView(recipe) {
   const state = progressOf(recipe.slug);
   const stepsPanel = h('div', { class: 'steps-panel' });
+  const footnoteMap = new Map((recipe.footnotes ?? []).map((item) => [item.id, item]));
   const onFootnote = (ref) => focusTarget(stepsPanel.querySelector(`[data-footnote-id="${CSS.escape(ref)}"]`));
+  const inlineOptions = { onFootnote, footnoteMap, calloutLabels: CALLOUT_LABELS, scopeId: 'detail' };
+  const footnotes = footnotesView(recipe.footnotes, stepsPanel);
   stepsPanel.append(
-    recipe.callouts.map(calloutView),
+    ...recipe.callouts.map(calloutView),
     h('ol', { class: 'steps' }, recipe.steps.map((step, index) => h('li', {},
-      h('p', {}, inline(step.content, { onFootnote })), stepExtras(recipe, step, index)))),
-    footnotesView(recipe.footnotes, stepsPanel),
+      h('p', {}, inline(step.content, inlineOptions)), stepExtras(recipe, step, index)))),
+    ...(footnotes ? [footnotes] : []),
   );
   const tabs = [
     ['steps', '조리 단계', stepsPanel],
@@ -675,7 +678,9 @@ function renderCook(recipe) {
   const state = progressOf(recipe.slug);
   const status = h('p', { class: 'cook-progress', role: 'status' });
   const cookRoot = h('div', { class: 'cook' });
+  const footnoteMap = new Map((recipe.footnotes ?? []).map((item) => [item.id, item]));
   const onFootnote = (ref) => focusTarget(cookRoot.querySelector(`[data-footnote-id="${CSS.escape(ref)}"]`));
+  const inlineOptions = { onFootnote, footnoteMap, calloutLabels: CALLOUT_LABELS, scopeId: 'cook' };
   const items = recipe.steps.map((step, index) => h('li', {},
     h('label', { class: 'cook-step' },
       h('input', {
@@ -687,7 +692,7 @@ function renderCook(recipe) {
         },
       }),
       h('span', { class: 'cook-number', 'aria-hidden': 'true' }, String(index + 1)),
-      h('span', { class: 'cook-text' }, inline(step.content, { onFootnote }))),
+      h('span', { class: 'cook-text' }, inline(step.content, inlineOptions))),
     h('div', { class: 'cook-extras' }, stepExtras(recipe, step, index))));
 
   function update() {
@@ -705,6 +710,7 @@ function renderCook(recipe) {
     ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않습니다. 기기의 화면 자동 꺼짐 시간을 늘리세요.'
     : wakeLock ? '화면이 꺼지지 않게 유지하고 있습니다.' : '화면 꺼짐 방지를 켜는 중입니다.';
 
+  const footnotes = footnotesView(recipe.footnotes, cookRoot);
   cookRoot.append(
     h('div', { class: 'cook-head' }, h('h1', { tabindex: '-1' }, recipe.title),
       h('a', { class: 'button', href: `#/r/${recipe.slug}` }, '조리 모드 끝내기')),
@@ -713,9 +719,9 @@ function renderCook(recipe) {
     h('details', { class: 'cook-ingredients' },
       h('summary', {}, `재료 보기 (${formatNumber(recipe.servings * state.scale)}인분)`),
       h('ul', {}, recipe.ingredients.map((ingredient) => h('li', {}, lineOf(ingredient, state.scale))))),
-    recipe.callouts.map(calloutView),
+    ...recipe.callouts.map(calloutView),
     h('ol', { class: 'cook-steps' }, items),
-    footnotesView(recipe.footnotes, cookRoot),
+    ...(footnotes ? [footnotes] : []),
     h('button', {
       type: 'button', class: 'button',
       onclick: () => { state.steps.clear(); render(); },

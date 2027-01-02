@@ -189,6 +189,10 @@ input:checked ~ .ingredient-name, input:checked ~ .quantity { text-decoration: l
 .callout.caution { background: var(--heat-bg); }
 .callout.caution > strong { color: var(--heat); }
 
+.footnote-wrap {
+  position: relative;
+  display: inline-block;
+}
 .footnote-ref {
   display: inline;
   padding: 0;
@@ -205,6 +209,42 @@ input:checked ~ .ingredient-name, input:checked ~ .quantity { text-decoration: l
   cursor: pointer;
 }
 .footnote-ref:hover, .footnote-ref:focus-visible { text-decoration-style: solid; }
+.footnote-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 0.45rem);
+  z-index: 20;
+  display: grid;
+  gap: 0.2rem;
+  width: max-content;
+  max-width: min(20rem, 80vw);
+  padding: 0.55rem 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.45;
+  text-align: left;
+  white-space: normal;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.15s ease, visibility 0.15s ease;
+}
+.footnote-tooltip > strong { font-size: 0.8rem; }
+.footnote-tooltip.tip { background: var(--tip-bg); }
+.footnote-tooltip.warning { background: var(--warn-bg); }
+.footnote-tooltip.caution { background: var(--heat-bg); }
+.footnote-tooltip.caution > strong { color: var(--heat); }
+.footnote-wrap:hover > .footnote-tooltip,
+.footnote-wrap:focus-within > .footnote-tooltip {
+  opacity: 1;
+  visibility: visible;
+}
 .footnote-num {
   display: inline-block;
   margin-left: 0.12em;
@@ -327,7 +367,7 @@ dialog { color: inherit; }
   body { font-size: 10.5pt; }
   .site-header, .back, .actions, .tabs, .panel-controls, .copy-row, .timers, .cover, .check, .toast, .step-image,
   .ingredients input, dialog, #panel-trials, #panel-variations,
-  .cook .button, .cook-progress, #wake-status, .cook-step input, .footnote-back { display: none !important; }
+  .cook .button, .cook-progress, #wake-status, .cook-step input, .footnote-back, .footnote-tooltip { display: none !important; }
   .footnote-ref { text-decoration: none; }
   #panel-steps { display: block !important; }
   .print-only { display: block; }

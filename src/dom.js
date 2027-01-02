@@ -22,17 +22,30 @@ export function inline(tokens, options = {}) {
     if (type === 'footnote') {
       const label = [text, h('sup', { class: 'footnote-num' }, String(number))];
       if (options.onFootnote) {
-        return h('button', {
+        const entry = options.footnoteMap?.get(ref);
+        const tooltipId = entry ? `fn-tip-${options.scopeId ?? 'view'}-${ref}` : null;
+        const button = h('button', {
           type: 'button',
           class: 'footnote-ref',
           'data-footnote-ref': ref,
           'aria-label': `${text} 설명 ${number}번 보기`,
+          'aria-describedby': tooltipId,
           onclick: (event) => {
             event.preventDefault();
             event.stopPropagation();
             options.onFootnote(ref, event.currentTarget);
           },
         }, label);
+        if (!entry) return button;
+        const tipLabel = options.calloutLabels?.[entry.type] ?? entry.type;
+        const tipText = entry.content.map((part) => part.text).join('');
+        return h('span', { class: 'footnote-wrap' },
+          button,
+          h('span', {
+            id: tooltipId,
+            class: `footnote-tooltip ${entry.type.toLowerCase()}`,
+            role: 'tooltip',
+          }, h('strong', {}, tipLabel), h('span', {}, tipText)));
       }
       return h('span', { class: 'footnote-ref-text' }, label);
     }
