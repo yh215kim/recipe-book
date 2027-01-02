@@ -506,14 +506,54 @@ function notesView(notes, emptyText) {
       : h('p', {}, inline(block.content))))));
 }
 
+function focusTarget(element) {
+  if (!element) return;
+  element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  element.focus({ preventScroll: true });
+  element.classList.remove('is-highlight');
+  // 연속 클릭 시에도 강조 애니메이션이 다시 실행되도록 리플로우를 유도합니다.
+  void element.offsetWidth;
+  element.classList.add('is-highlight');
+  setTimeout(() => element.classList.remove('is-highlight'), 1800);
+}
+
+function footnotesView(footnotes, scope) {
+  if (!footnotes?.length) return null;
+  const onBack = (id) => focusTarget(scope.querySelector(`[data-footnote-ref="${CSS.escape(id)}"]`));
+  return h('section', { class: 'footnotes', 'aria-label': '설명·주의' },
+    h('h3', {}, '설명·주의'),
+    h('ol', { class: 'footnote-list' }, footnotes.map(({ id, number, type, content, stepIndex }) => (
+      h('li', {
+        class: `callout ${type.toLowerCase()} footnote-item`,
+        role: 'note',
+        tabindex: '-1',
+        'data-footnote-id': id,
+      },
+      h('div', { class: 'footnote-head' },
+        h('span', { class: 'footnote-index', 'aria-hidden': 'true' }, String(number)),
+        h('strong', {}, CALLOUT_LABELS[type])),
+      h('p', {}, inline(content)),
+      h('button', {
+        type: 'button',
+        class: 'footnote-back',
+        'aria-label': `${stepIndex + 1}단계로 돌아가기`,
+        onclick: () => onBack(id),
+      }, `↩ ${stepIndex + 1}단계로`))
+    ))));
+}
+
 function tabsView(recipe) {
   const state = progressOf(recipe.slug);
+  const stepsPanel = h('div', { class: 'steps-panel' });
+  const onFootnote = (ref) => focusTarget(stepsPanel.querySelector(`[data-footnote-id="${CSS.escape(ref)}"]`));
+  stepsPanel.append(
+    recipe.callouts.map(calloutView),
+    h('ol', { class: 'steps' }, recipe.steps.map((step, index) => h('li', {},
+      h('p', {}, inline(step.content, { onFootnote })), stepExtras(recipe, step, index)))),
+    footnotesView(recipe.footnotes, stepsPanel),
+  );
   const tabs = [
-    ['steps', '조리 단계', [
-      recipe.callouts.map(calloutView),
-      h('ol', { class: 'steps' }, recipe.steps.map((step, index) => h('li', {},
-        h('p', {}, inline(step.content)), stepExtras(recipe, step, index)))),
-    ]],
+    ['steps', '조리 단계', stepsPanel],
     ['trials', '회차 기록', notesView(recipe.trials, '아직 회차 기록이 없습니다.')],
     ['variations', '변형', notesView(recipe.variations, '아직 변형 기록이 없습니다.')],
   ];
@@ -634,6 +674,8 @@ async function syncWakeLock() {
 function renderCook(recipe) {
   const state = progressOf(recipe.slug);
   const status = h('p', { class: 'cook-progress', role: 'status' });
+  const cookRoot = h('div', { class: 'cook' });
+  const onFootnote = (ref) => focusTarget(cookRoot.querySelector(`[data-footnote-id="${CSS.escape(ref)}"]`));
   const items = recipe.steps.map((step, index) => h('li', {},
     h('label', { class: 'cook-step' },
       h('input', {
@@ -645,7 +687,7 @@ function renderCook(recipe) {
         },
       }),
       h('span', { class: 'cook-number', 'aria-hidden': 'true' }, String(index + 1)),
-      h('span', { class: 'cook-text' }, inline(step.content))),
+      h('span', { class: 'cook-text' }, inline(step.content, { onFootnote }))),
     h('div', { class: 'cook-extras' }, stepExtras(recipe, step, index))));
 
   function update() {
@@ -663,7 +705,7 @@ function renderCook(recipe) {
     ? '이 브라우저는 화면 꺼짐 방지를 지원하지 않습니다. 기기의 화면 자동 꺼짐 시간을 늘리세요.'
     : wakeLock ? '화면이 꺼지지 않게 유지하고 있습니다.' : '화면 꺼짐 방지를 켜는 중입니다.';
 
-  show(`${recipe.title} 조리 모드`, h('div', { class: 'cook' },
+  cookRoot.append(
     h('div', { class: 'cook-head' }, h('h1', { tabindex: '-1' }, recipe.title),
       h('a', { class: 'button', href: `#/r/${recipe.slug}` }, '조리 모드 끝내기')),
     status,
@@ -673,10 +715,12 @@ function renderCook(recipe) {
       h('ul', {}, recipe.ingredients.map((ingredient) => h('li', {}, lineOf(ingredient, state.scale))))),
     recipe.callouts.map(calloutView),
     h('ol', { class: 'cook-steps' }, items),
+    footnotesView(recipe.footnotes, cookRoot),
     h('button', {
       type: 'button', class: 'button',
       onclick: () => { state.steps.clear(); render(); },
-    }, '단계 체크 모두 지우기')));
+    }, '단계 체크 모두 지우기'));
+  show(`${recipe.title} 조리 모드`, cookRoot);
 }
 
 /* ---------- 장보기 합산 ---------- */

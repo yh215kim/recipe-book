@@ -56,6 +56,8 @@ test('잘못된 레시피는 빌드에서 차단한다', async () => {
     ['[타이머: 3분]', '[타이머: 삼분]', /타이머는/],
     ['**더 진해졌습니다**', '[링크](javascript:alert)', /http\(s\)/],
     ['쌀뜨물도 가능', '010-1234-5678', /휴대전화/],
+    ['[7~9단][^pork-heat]', '[7~9단][^missing-note]', /정의되지 않은 설명 각주/],
+    ['[^pork-heat]: [!CAUTION]', '[^pork-heat]: [!BAD]', /설명 각주는/],
   ];
   for (const [from, to, pattern] of cases) assert.match(await errorsWith(from, to), pattern);
 });
@@ -97,6 +99,19 @@ test('BOM과 Windows 줄바꿈도 읽는다', async () => {
   const result = await build({ root, check: true });
   await writeFile(path.join(root, FILE), original);
   assert.deepEqual(result.problems, []);
+});
+
+test('설명 각주는 참조 순서대로 번호와 단계를 연결해 JSON에 담긴다', async () => {
+  const result = await build({ root });
+  assert.ok(result.ok);
+  const data = JSON.parse(await readFile(path.join(root, 'dist/data/recipes/samyangju.json'), 'utf8'));
+  assert.equal(data.footnotes.length, 11);
+  assert.deepEqual(data.footnotes.map((item) => item.number), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+  assert.equal(data.footnotes[0].id, 'sanitize-heat');
+  assert.equal(data.footnotes[0].stepIndex, 0);
+  const stepToken = data.steps[0].content.find((token) => token.type === 'footnote');
+  assert.deepEqual(stepToken, { type: 'footnote', text: '증기로 소독', ref: 'sanitize-heat', number: 1 });
+  assert.ok(data.steps.every((step) => step.callouts.length === 0));
 });
 
 test('수량 해석과 배율·단위 변환', () => {

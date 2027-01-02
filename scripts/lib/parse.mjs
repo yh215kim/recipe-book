@@ -164,17 +164,18 @@ export function validateMeta(meta, report) {
 /** 인라인 문법을 토큰으로 바꿉니다. HTML은 해석하지 않고 글자 그대로 둡니다. */
 export function parseInline(text, report, line) {
   const tokens = [];
-  const pattern = /\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*|`([^`]+)`|\[([^\]]+)\]\(([^)\s]+)\)/g;
+  const pattern = /\*\*(.+?)\*\*|\*([^*\s](?:[^*]*[^*\s])?)\*|`([^`]+)`|\[([^\]]+)\]\[\^([A-Za-z0-9_-]+)\]|\[([^\]]+)\]\(([^)\s]+)\)/g;
   let last = 0;
   for (const match of text.matchAll(pattern)) {
     if (match.index > last) tokens.push({ type: 'text', text: text.slice(last, match.index) });
     if (match[1] !== undefined) tokens.push({ type: 'strong', text: match[1] });
     else if (match[2] !== undefined) tokens.push({ type: 'em', text: match[2] });
     else if (match[3] !== undefined) tokens.push({ type: 'code', text: match[3] });
-    else if (/^https?:\/\//i.test(match[5])) {
-      tokens.push({ type: 'link', text: match[4], href: match[5] });
+    else if (match[4] !== undefined) tokens.push({ type: 'footnote', text: match[4], ref: match[5], line });
+    else if (/^https?:\/\//i.test(match[7])) {
+      tokens.push({ type: 'link', text: match[6], href: match[7] });
     } else {
-      report.error(`본문 링크는 http(s) 주소만 쓸 수 있습니다: ${match[5]}`, line);
+      report.error(`본문 링크는 http(s) 주소만 쓸 수 있습니다: ${match[7]}`, line);
     }
     last = match.index + match[0].length;
   }
@@ -309,19 +310,83 @@ function parseSteps(lines, report) {
   });
 }
 
-function parseCallouts(lines, report) {
+function readFootnote(lines, start, report) {
+  const { text, line } = lines[start];
+  const head = /^\[\^([A-Za-z0-9_-]+)\]:\s*(.*)$/.exec(text);
+  const id = head[1];
+  const bodyHead = /^\[!([A-Za-z]+)\]\s*(.*)$/.exec(head[2]);
+  const type = bodyHead?.[1].toUpperCase();
+  if (!CALLOUT_TYPES.includes(type)) {
+    report.error(`설명 각주는 [^id]: [!${CALLOUT_TYPES.join('|')}] 내용 형식이어야 합니다.`, line);
+  }
+  const parts = [bodyHead ? bodyHead[2] : head[2]];
+  let index = start + 1;
+  while (index < lines.length && /^\s{2,}/.test(lines[index].raw) && !/^\[\^[A-Za-z0-9_-]+\]:/.test(lines[index].text)) {
+    parts.push(lines[index].text);
+    index += 1;
+  }
+  const content = parts.filter(Boolean).join(' ');
+  if (!content) report.error(`설명 각주 내용이 비어 있습니다: ${id}`, line);
+  return { footnote: { id, type, content: parseInline(content, report, line), line }, next: index };
+}
+
+function parseCalloutsAndFootnotes(lines, report) {
   const callouts = [];
+  const footnotes = new Map();
   for (let i = 0; i < lines.length;) {
-    if (lines[i].text.startsWith('>')) {
+    const { text, line } = lines[i];
+    if (text.startsWith('>')) {
       const { callout, next } = readCallout(lines, i, report);
       callouts.push(callout);
       i = next;
+    } else if (/^\[\^[A-Za-z0-9_-]+\]:/.test(text)) {
+      const { footnote, next } = readFootnote(lines, i, report);
+      if (footnotes.has(footnote.id)) {
+        report.error(`설명 각주 ID가 중복되었습니다: ${footnote.id}`, line);
+      } else {
+        footnotes.set(footnote.id, footnote);
+      }
+      i = next;
     } else {
-      report.error(`이 섹션에는 콜아웃만 쓸 수 있습니다: ${lines[i].text}`, lines[i].line);
+      report.error(`이 섹션에는 콜아웃이나 설명 각주만 쓸 수 있습니다: ${text}`, line);
       i += 1;
     }
   }
-  return callouts;
+  return { callouts, footnotes };
+}
+
+function resolveFootnotes(steps, footnoteDefs, report) {
+  const ordered = [];
+  const seen = new Map();
+  steps.forEach((step, stepIndex) => {
+    step.content = step.content.map((token) => {
+      if (token.type !== 'footnote') return token;
+      const def = footnoteDefs.get(token.ref);
+      if (!def) {
+        report.error(`정의되지 않은 설명 각주입니다: [^${token.ref}]`, token.line);
+        return { type: 'text', text: token.text };
+      }
+      let entry = seen.get(token.ref);
+      if (!entry) {
+        entry = {
+          id: def.id,
+          number: ordered.length + 1,
+          type: def.type,
+          content: def.content,
+          stepIndex,
+        };
+        seen.set(token.ref, entry);
+        ordered.push(entry);
+      }
+      return { type: 'footnote', text: token.text, ref: token.ref, number: entry.number };
+    });
+  });
+  for (const [id, def] of footnoteDefs) {
+    if (!seen.has(id)) {
+      report.warn(`조리 단계에서 참조하지 않은 설명 각주입니다: [^${id}]`, def.line);
+    }
+  }
+  return ordered;
 }
 
 function parseNotes(lines, report) {
@@ -418,11 +483,16 @@ export function parseRecipe(input, report) {
     }
   });
 
+  const steps = parseSteps(sections.steps ?? [], report);
+  const { callouts, footnotes: footnoteDefs } = parseCalloutsAndFootnotes(sections.callouts ?? [], report);
+  const footnotes = resolveFootnotes(steps, footnoteDefs, report);
+
   return {
     meta,
     ingredients: parseIngredients(sections.ingredients ?? [], report),
-    steps: parseSteps(sections.steps ?? [], report),
-    callouts: parseCallouts(sections.callouts ?? [], report),
+    steps,
+    callouts,
+    footnotes,
     trials: parseNotes(sections.trials ?? [], report),
     variations: parseNotes(sections.variations ?? [], report),
   };

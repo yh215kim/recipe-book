@@ -13,11 +13,28 @@ export function h(tag, props = {}, ...children) {
 }
 
 /** 빌드가 만든 인라인 토큰을 안전한 요소로 바꿉니다. */
-export function inline(tokens) {
-  return tokens.map(({ type, text, href }) => {
+export function inline(tokens, options = {}) {
+  return tokens.map(({ type, text, href, ref, number }) => {
     if (['strong', 'em', 'code'].includes(type)) return h(type, {}, text);
     if (type === 'link' && /^https?:\/\//i.test(href)) {
       return h('a', { href, target: '_blank', rel: 'noopener noreferrer' }, text);
+    }
+    if (type === 'footnote') {
+      const label = [text, h('sup', { class: 'footnote-num' }, String(number))];
+      if (options.onFootnote) {
+        return h('button', {
+          type: 'button',
+          class: 'footnote-ref',
+          'data-footnote-ref': ref,
+          'aria-label': `${text} 설명 ${number}번 보기`,
+          onclick: (event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            options.onFootnote(ref, event.currentTarget);
+          },
+        }, label);
+      }
+      return h('span', { class: 'footnote-ref-text' }, label);
     }
     return text;
   });
